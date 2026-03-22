@@ -1,0 +1,76 @@
+import tkinter
+import vlajkamodul
+
+canvas = tkinter.Canvas(width=800, height=400, bg="white")
+canvas.pack()
+
+nazvy = []
+rozlohy = []
+obyvatelia = []
+hustoty = []
+zvisle_pruhy = []
+farby = []
+
+subor = open('staty.txt', 'r', encoding='utf-8')
+for riadok in subor:
+    udaje = riadok.split()
+    nazvy.append(udaje[0])
+    rozlohy.append(int(udaje[1]))
+    obyvatelia.append(int(udaje[2]))
+    hustoty.append(int(udaje[3])) 
+    
+    if udaje[4] == '1':
+        zvisle_pruhy.append(True)
+    else:
+        zvisle_pruhy.append(False)
+        
+    farby.append(udaje[5:])
+subor.close()
+
+def nakresli(kriterium):
+    canvas.delete("all") 
+    najvacsia_hodnota = max(kriterium)
+    
+    x = 150
+    y = 150
+    
+    for i in range(len(nazvy)):
+        pomer = kriterium[i] / najvacsia_hodnota
+        nova_sirka = 200 * pomer
+        nova_vyska = 130 * pomer
+        
+        if nova_sirka < 30:
+            nova_sirka = 30
+            nova_vyska = 20
+            
+        vlajka = vlajkamodul.Vlajka(x, y, nova_sirka, nova_vyska, zvisle_pruhy[i], farby[i])
+        vlajka.kresli(canvas)
+        
+        canvas.create_text(x, y + (nova_vyska / 2) + 20, text=nazvy[i], font="Arial 12")
+        
+        x = x + 250
+
+def podla_rozlohy():
+    nakresli(rozlohy)
+
+def podla_obyvatelov():
+    nakresli(obyvatelia)
+
+def podla_hustoty():
+    nakresli(hustoty)
+
+ramcek = tkinter.Frame()
+ramcek.pack()
+
+t1 = tkinter.Button(ramcek, text="Podľa rozlohy", command=podla_rozlohy)
+t1.pack(side="left", padx=10, pady=10)
+
+t2 = tkinter.Button(ramcek, text="Podľa obyvateľov", command=podla_obyvatelov)
+t2.pack(side="left", padx=10, pady=10)
+
+t3 = tkinter.Button(ramcek, text="Podľa hustoty", command=podla_hustoty)
+t3.pack(side="left", padx=10, pady=10)
+
+podla_rozlohy()
+
+tkinter.mainloop()
